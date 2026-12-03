@@ -15,3 +15,20 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+
+  # web/ に Next.js(package.json)を置いたら自動で動く。まだ無いときは何もしない
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: web
+        run: echo "exists=$([ -f web/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.web.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - if: steps.web.outputs.exists == 'true'
+        working-directory: web
+        run: |
+          npm ci
+          npx eslint .
+          npx prettier --check . --ignore-path ../.prettierignore

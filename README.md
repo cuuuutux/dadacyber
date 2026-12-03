@@ -13,3 +13,26 @@
 - GitHub Pages は静的ファイル専用。FastAPI・PostgreSQL（判定・認証）は動かせないため、配信先は別途決める（DES-01）。
 - 画面だけの公開なら、`web/` に Next.js の静的出力（`output: 'export'`）を置いて同じ手順で公開できる。
 - 公開リポジトリに、正解・フラグ・秘密鍵・`.env` を入れない。
+
+## Lint / フォーマッタ（3.3）
+| 対象 | Lint | フォーマッタ | 設定ファイル |
+|---|---|---|---|
+| API（`backend/`, Python 3.12） | Ruff | Ruff format | `backend/pyproject.toml` |
+| 画面（`web/`, Next.js / TypeScript） | ESLint（`eslint-config-next`） | Prettier | `.prettierrc.json` / `.prettierignore` |
+| 共通 | — | EditorConfig | `.editorconfig` |
+
+```bash
+# API
+cd backend
+ruff check . --fix
+ruff format .
+
+# 画面（web/ に Next.js を作った後）
+cd web
+npx eslint .
+npx prettier --write . --ignore-path ../.prettierignore
+```
+
+- VS Code は推奨拡張（`.vscode/extensions.json`）を入れると、保存時に自動で整形される（`.vscode/settings.json`）。
+- CI（`.github/workflows/ci.yml`）で PR ごとに同じチェックを行う。画面側は `web/package.json` ができると自動で有効になる。
+- `web/` を `create-next-app` で作るときは ESLint を「Yes」にし、`npm i -D prettier eslint-config-prettier` を追加して ESLint の設定に `prettier` を加える（ESLint と Prettier の整形ルールがぶつからないようにする）。

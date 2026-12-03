@@ -1,0 +1,9 @@
+# Python は Ruff で整える
+backend/
+# 設計書・生成物
+DOC/
+node_modules/
+.next/
+out/
+build/
+coverage/
