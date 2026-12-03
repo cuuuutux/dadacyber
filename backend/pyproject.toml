@@ -23,6 +23,7 @@ ignore = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
+known-third-party = ["alembic"]  # backend/alembic フォルダと区別する
 
 [tool.ruff.format]
 quote-style = "double"
