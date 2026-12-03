@@ -2,7 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .routers import health
+from .core.errors import install_error_handlers
+from .routers import auth, health
 
 API_PREFIX = "/api/v1"
 IS_DEV = settings.app_env == "dev"
@@ -21,4 +22,6 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "X-CSRF-Token"],
 )
-app.include_router(health.router, prefix=API_PREFIX)
+install_error_handlers(app)
+for r in (health, auth):
+    app.include_router(r.router, prefix=API_PREFIX)
